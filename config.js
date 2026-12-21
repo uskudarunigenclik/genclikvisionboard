@@ -9,7 +9,7 @@ window.VB_CONFIG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbwacVavz6_JtRO1DkoVzZQ3hNQdW8WogA6aIUasD7x2jOEqoy-wDgAKWPFKsI9EQiOH/exec',
 
   // Ana sitenin adresi (menüdeki "Ana Sayfa" ve "Kulübe Katıl" butonları)
-  MAIN_SITE: 'https://uskudarunigenclik.github.io/uskudarunigenclik/',
+  MAIN_SITE: 'https://sks.uskudar.edu.tr/ogrenci-kulupleri/genclik-kulubu',
 
   // Sınırlar (sunucu tarafında da aynıları uygulanır)
   NICK_MIN: 2,
