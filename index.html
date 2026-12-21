@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>🎄 2027 Vizyon Panosu · Üsküdar Üniversitesi Gençlik Kulübü</title>
+  <meta name="description" content="Üsküdar Üniversitesi Gençlik Kulübü 2027 Yılbaşı Vizyon Panosu — hayalini ve dileğini çam ağacımıza as. Kayıt yok, sadece bir takma ad.">
+  <meta name="theme-color" content="#060d11">
+  <link rel="icon" type="image/jpeg" href="assets/logo.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Açılış ekranı -->
+  <div id="splash" aria-hidden="true">
+    <div class="splash-tree">🎄</div>
+    <img src="assets/logo.jpg" alt="" class="splash-logo">
+    <div class="splash-title">Üsküdar Üniversitesi <span class="grad">Gençlik Kulübü</span></div>
+    <div class="splash-sub">2027 Vizyon Panosu ✨</div>
+    <div class="splash-bar"><i></i></div>
+  </div>
+
+  <!-- Kar yağışı -->
+  <canvas id="snow" aria-hidden="true"></canvas>
+
+  <!-- Üst menü -->
+  <header id="nav" class="nav nav-top">
+    <div class="nav-inner">
+      <a class="brand" href="#top" aria-label="Vizyon Panosu ana sayfa">
+        <img src="assets/logo.jpg" alt="Üsküdar Üniversitesi Gençlik Kulübü logosu">
+        <span>Gençlik Kulübü</span>
+      </a>
+
+      <nav class="nav-links" id="navLinks" aria-label="Ana menü">
+        <a href="#" data-main>Ana Sayfa</a>
+        <a href="#top" class="active">Vizyon Panosu</a>
+        <a href="#paylas">Dilek Tut</a>
+        <a href="#pano">Pano</a>
+      </nav>
+
+      <div class="nav-right">
+        <a class="btn btn-grad btn-sm nav-cta" href="#" data-main>
+          <svg viewBox="0 0 24 24" class="ic"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 15l.7 1.8L21.5 17.5l-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7L19 15z"/></svg>
+          Kulübe Katıl
+        </a>
+        <button class="burger" id="burger" aria-label="Menüyü aç" aria-expanded="false" aria-controls="navLinks">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+    <!-- Işık zinciri (JS çizer) -->
+    <div class="garland" id="garland" aria-hidden="true"></div>
+  </header>
+
+  <main id="top">
+
+    <!-- Kahraman alan -->
+    <section class="hero">
+      <canvas id="stars" aria-hidden="true"></canvas>
+      <div class="glow glow-a"></div>
+      <div class="glow glow-b"></div>
+
+      <div class="hero-inner">
+        <div class="pill">🎄 Yeni yıla hazırlanıyoruz</div>
+        <h1>
+          <span class="h1-top">2027 Hayallerimiz</span>
+          <span class="grad h1-bottom">Vizyon Panosu</span>
+        </h1>
+        <p class="lead">
+          Üsküdar Üniversitesi Gençlik Kulübü ile 2027'yi birlikte hayal ediyoruz. Dileğini çam ağacımıza as!
+          <strong>Kayıt yok, şifre yok;</strong> sadece bir takma ad yeter. ❄️
+        </p>
+
+        <div class="countdown" id="countdown" role="timer" aria-label="Yeni yıla kalan süre">
+          <div><b id="cdD">--</b><span>gün</span></div>
+          <div><b id="cdH">--</b><span>saat</span></div>
+          <div><b id="cdM">--</b><span>dakika</span></div>
+          <div><b id="cdS">--</b><span>saniye</span></div>
+        </div>
+        <div class="cd-label" id="cdLabel">🎆 2027'ye kalan süre</div>
+
+        <div class="hero-cta">
+          <a href="#paylas" class="btn btn-grad btn-lg">🎁 Dileğini Panoya As</a>
+          <a href="#pano" class="btn btn-ghost btn-lg">
+            Panoyu Keşfet
+            <svg viewBox="0 0 24 24" class="ic"><path d="M6 9l6 6 6-6"/></svg>
+          </a>
+        </div>
+
+        <div class="stats" id="stats" hidden>
+          <div><b id="statPosts">0</b><span>dilek asıldı</span></div>
+          <div><b id="statImgs">0</b><span>görsel eklendi</span></div>
+        </div>
+      </div>
+
+      <!-- Karlı çam ormanı -->
+      <svg class="forest" viewBox="0 0 1440 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <defs>
+          <symbol id="tree" viewBox="0 0 100 172">
+            <rect x="43" y="150" width="14" height="22" fill="#06222b"/>
+            <polygon points="50,14 76,72 24,72" fill="#0a3641"/>
+            <polygon points="50,40 84,110 16,110" fill="#0a3641"/>
+            <polygon points="50,68 94,150 6,150" fill="#0a3641"/>
+            <polygon points="50,14 24,72 50,72" fill="#0e4857" opacity=".7"/>
+            <polygon points="50,40 16,110 50,110" fill="#0e4857" opacity=".7"/>
+            <polygon points="50,68 6,150 50,150" fill="#0e4857" opacity=".7"/>
+            <!-- kar -->
+            <path d="M33 54 q5 6 10 1 t7 4 t8 -3 t8 2 l-6 -14 h-20z" fill="#e6fbff" opacity=".9"/>
+            <path d="M24 92 q6 7 12 1 t8 5 t10 -4 t9 4 t8 -3 l-8 -18 h-32z" fill="#e6fbff" opacity=".9"/>
+            <path d="M14 132 q7 8 14 2 t10 6 t12 -5 t11 5 t11 -4 t10 4 l-10 -22 h-48z" fill="#e6fbff" opacity=".9"/>
+            <g class="tree-lights">
+              <circle cx="50" cy="36" r="2.6"/><circle cx="41" cy="58" r="2.6"/><circle cx="60" cy="52" r="2.6"/>
+              <circle cx="34" cy="88" r="2.6"/><circle cx="52" cy="78" r="2.6"/><circle cx="68" cy="94" r="2.6"/>
+              <circle cx="24" cy="126" r="2.6"/><circle cx="44" cy="116" r="2.6"/><circle cx="62" cy="128" r="2.6"/>
+              <circle cx="80" cy="138" r="2.6"/><circle cx="36" cy="142" r="2.6"/><circle cx="54" cy="104" r="2.6"/>
+            </g>
+          </symbol>
+          <symbol id="treeStar" viewBox="0 -14 100 186">
+            <use href="#tree" x="0" y="0" width="100" height="172"/>
+            <polygon class="top-star" points="50,-12 53,-3 62,-3 55,3 58,12 50,7 42,12 45,3 38,-3 47,-3" fill="#fcd34d"/>
+          </symbol>
+          <linearGradient id="snowGround" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#e6fbff" stop-opacity=".95"/>
+            <stop offset="1" stop-color="#a5f3fc" stop-opacity=".55"/>
+          </linearGradient>
+        </defs>
+
+        <!-- arka sıra -->
+        <g opacity=".6">
+          <use href="#tree" x="60"   y="95"  width="90"  height="155"/>
+          <use href="#tree" x="250"  y="110" width="80"  height="138"/>
+          <use href="#tree" x="470"  y="100" width="86"  height="148"/>
+          <use href="#tree" x="880"  y="105" width="84"  height="145"/>
+          <use href="#tree" x="1090" y="95"  width="90"  height="155"/>
+          <use href="#tree" x="1290" y="108" width="82"  height="141"/>
+        </g>
+        <!-- ön sıra -->
+        <use href="#treeStar" x="-20"  y="38"  width="150" height="223"/>
+        <use href="#tree"     x="150"  y="130" width="90"  height="155"/>
+        <use href="#tree"     x="340"  y="125" width="100" height="172"/>
+        <use href="#tree"     x="760"  y="132" width="92"  height="158"/>
+        <use href="#tree"     x="960"  y="122" width="104" height="179"/>
+        <use href="#treeStar" x="1220" y="30"  width="160" height="238"/>
+        <!-- zemin karı -->
+        <path d="M0 238 Q150 214 330 234 T700 230 T1060 236 T1440 224 V260 H0Z" fill="url(#snowGround)"/>
+      </svg>
+    </section>
+
+    <!-- Paylaşım formu -->
+    <section class="section section-soft" id="paylas">
+      <div class="wrap narrow">
+        <div class="section-head">
+          <span class="eyebrow">🎁 Dilek tut</span>
+          <h2>2027'de hayalin ne?</h2>
+          <p>Bir takma ad yaz, dileğini bırak. İstersen altına bir görsel de ekleyebilirsin.</p>
+        </div>
+
+        <div class="demo-banner" id="demoBanner" hidden>
+          <svg viewBox="0 0 24 24" class="ic"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg>
+          <span><b>Demo modu:</b> Google Drive bağlantısı henüz yapılmadı. Eklediklerin sadece bu tarayıcıda görünür. Kurulum için <code>KURULUM.md</code> dosyasına bak.</span>
+        </div>
+
+        <form id="form" class="card form-card" novalidate autocomplete="off">
+          <!-- Bot tuzağı: gerçek kullanıcılar görmez -->
+          <div class="hp" aria-hidden="true">
+            <label>Web sitesi <input type="text" id="hp" name="website" tabindex="-1" autocomplete="off"></label>
+          </div>
+
+          <div class="field">
+            <label for="nick">Takma adın</label>
+            <div class="input-wrap">
+              <svg viewBox="0 0 24 24" class="ic lead-ic"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+              <input id="nick" name="nick" type="text" maxlength="20" placeholder="Örn. Deniz, Mavi_Kalem…" required>
+            </div>
+          </div>
+
+          <div class="field">
+            <label id="visLabel">Takma adın panoda görünsün mü?</label>
+            <div class="seg" role="radiogroup" aria-labelledby="visLabel">
+              <label class="seg-opt">
+                <input type="radio" name="vis" value="show" checked>
+                <span><i>👤</i> Evet, görünsün</span>
+              </label>
+              <label class="seg-opt">
+                <input type="radio" name="vis" value="hide">
+                <span><i>🕶️</i> Hayır, anonim kalsın</span>
+              </label>
+            </div>
+            <small class="hint" id="visHint"></small>
+          </div>
+
+          <div class="field">
+            <label for="msg">Hayalin / dileğin</label>
+            <textarea id="msg" name="msg" rows="4" maxlength="280" placeholder="2027'de gerçekleşmesini istediğin bir hayal, hedef ya da dilek…" required></textarea>
+            <div class="field-foot">
+              <div class="emoji-row" id="emojiRow" aria-label="Emoji ekle"></div>
+              <div class="counter"><span id="count">0</span> / 280</div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Görsel <em>isteğe bağlı</em></label>
+            <input type="file" id="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
+
+            <div class="drop" id="drop" tabindex="0" role="button" aria-label="Görsel seç">
+              <svg viewBox="0 0 24 24" class="ic big"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 8"/></svg>
+              <div><b>Görseli sürükle bırak</b> veya <u>seç</u></div>
+              <small>JPG, PNG, WEBP · otomatik küçültülür</small>
+            </div>
+
+            <div class="preview" id="preview" hidden>
+              <img id="previewImg" alt="Seçilen görselin önizlemesi">
+              <button type="button" class="preview-x" id="previewX" aria-label="Görseli kaldır">
+                <svg viewBox="0 0 24 24" class="ic"><path d="M6 6l12 12M18 6L6 18"/></svg>
+              </button>
+              <span class="preview-meta" id="previewMeta"></span>
+            </div>
+          </div>
+
+          <div class="form-error" id="formError" role="alert" hidden></div>
+
+          <button type="submit" class="btn btn-grad btn-lg btn-block" id="submitBtn">
+            <span class="btn-label">🎄 Dileğimi Panoya As</span>
+            <span class="spinner" aria-hidden="true"></span>
+          </button>
+
+          <p class="fineprint">
+            <svg viewBox="0 0 24 24" class="ic"><path d="M12 3l8 3v6c0 5-3.4 8-8 9-4.6-1-8-4-8-9V6l8-3z"/></svg>
+            Küfür, hakaret, bağlantı ve telefon numarası paylaşımı otomatik engellenir. Uygunsuz içerikler yönetim tarafından kaldırılır.
+          </p>
+        </form>
+      </div>
+    </section>
+
+    <!-- Pano -->
+    <section class="section" id="pano">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="eyebrow">🎄 Pano</span>
+          <h2>Dilek ağacımız</h2>
+          <p>Kulüp üyelerinin ve ziyaretçilerin 2027 için panoya astığı hayaller.</p>
+        </div>
+
+        <div class="toolbar">
+          <div class="chips" role="tablist" aria-label="Filtre">
+            <button class="chip active" data-filter="all" role="tab" aria-selected="true">Tümü</button>
+            <button class="chip" data-filter="img" role="tab" aria-selected="false">Görselli</button>
+            <button class="chip" data-filter="txt" role="tab" aria-selected="false">Sadece yazı</button>
+          </div>
+          <button class="btn btn-ghost btn-sm" id="refreshBtn" title="Panoyu yenile">
+            <svg viewBox="0 0 24 24" class="ic"><path d="M21 12a9 9 0 11-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+            Yenile
+          </button>
+        </div>
+
+        <div id="board" class="board" aria-live="polite"></div>
+
+        <div class="empty" id="empty" hidden>
+          <div class="empty-tree">🎄</div>
+          <h3>Ağacımız şimdilik boş</h3>
+          <p>İlk dileği sen as, panoyu birlikte süsleyelim.</p>
+          <a href="#paylas" class="btn btn-grad">🎁 Dileğini Ekle</a>
+        </div>
+
+        <div class="load-error" id="loadError" hidden>
+          <p>Pano şu anda yüklenemedi. Bağlantını kontrol edip tekrar dene.</p>
+          <button class="btn btn-ghost btn-sm" id="retryBtn">Tekrar dene</button>
+        </div>
+
+        <div class="more-wrap"><button class="btn btn-ghost" id="moreBtn" hidden>Daha fazla göster</button></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <div class="footer-brand">
+        <img src="assets/logo.jpg" alt="">
+        <div>
+          <b>Üsküdar Üniversitesi Gençlik Kulübü</b>
+          <span>Fikir ve Eylemin Birleştiği Yer · 2024</span>
+        </div>
+      </div>
+      <div class="footer-wish">🎆 Mutlu yıllar, 2027 hepimize güzel gelsin! 🎄</div>
+      <a href="#" data-main class="footer-link">Ana siteye dön →</a>
+    </div>
+  </footer>
+
+  <button class="snow-toggle" id="snowToggle" aria-pressed="true" title="Karı aç / kapat">❄️</button>
+
+  <!-- Görsel büyütme -->
+  <div id="lightbox" class="lightbox" hidden>
+    <button class="lightbox-x" id="lightboxX" aria-label="Kapat">
+      <svg viewBox="0 0 24 24" class="ic"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <img id="lightboxImg" alt="">
+    <div class="lightbox-cap" id="lightboxCap"></div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="config.js"></script>
+  <script src="badwords.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
