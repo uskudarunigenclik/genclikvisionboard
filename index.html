@@ -35,14 +35,15 @@
       </a>
 
       <nav class="nav-links" id="navLinks" aria-label="Ana menü">
-        <a href="#" data-main>Ana Sayfa</a>
-        <a href="#top" class="active">Vizyon Panosu</a>
-        <a href="#paylas">Dilek Tut</a>
-        <a href="#pano">Pano</a>
+        <a href="#top" class="active" data-spy="top">Ana Sayfa</a>
+        <a href="#paylas" data-spy="paylas">Dilek Tut</a>
+        <a href="#pano" data-spy="pano">Pano</a>
+        <button type="button" class="nav-btn" id="navMine">🎄 Dileklerim</button>
+        <a href="#" class="nav-join" data-join target="_blank" rel="noopener">Kulübe Katıl ↗</a>
       </nav>
 
       <div class="nav-right">
-        <a class="btn btn-grad btn-sm nav-cta" href="#" data-main>
+        <a class="btn btn-grad btn-sm nav-cta" href="#" data-join target="_blank" rel="noopener">
           <svg viewBox="0 0 24 24" class="ic"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 15l.7 1.8L21.5 17.5l-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7L19 15z"/></svg>
           Kulübe Katıl
         </a>
@@ -250,10 +251,13 @@
             <button class="chip" data-filter="img" role="tab" aria-selected="false">Görselli</button>
             <button class="chip" data-filter="txt" role="tab" aria-selected="false">Sadece yazı</button>
           </div>
-          <button class="btn btn-ghost btn-sm" id="refreshBtn" title="Panoyu yenile">
-            <svg viewBox="0 0 24 24" class="ic"><path d="M21 12a9 9 0 11-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
-            Yenile
-          </button>
+          <div class="toolbar-r">
+            <button class="btn btn-ghost btn-sm" id="mineBtn2" type="button">🎄 Dileklerim</button>
+            <button class="btn btn-ghost btn-sm" id="refreshBtn" title="Panoyu yenile">
+              <svg viewBox="0 0 24 24" class="ic"><path d="M21 12a9 9 0 11-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+              Yenile
+            </button>
+          </div>
         </div>
 
         <div id="board" class="board" aria-live="polite"></div>
@@ -285,11 +289,48 @@
         </div>
       </div>
       <div class="footer-wish">🎆 Mutlu yıllar, 2027 hepimize güzel gelsin! 🎄</div>
-      <a href="#" data-main class="footer-link">Ana siteye dön →</a>
+      <a href="#" data-main class="footer-link">Kulüp sitesine git →</a>
     </div>
   </footer>
 
   <button class="snow-toggle" id="snowToggle" aria-pressed="true" title="Karı aç / kapat">❄️</button>
+
+  <!-- 🎄 Dileklerim: 3D süslü çam ağacı -->
+  <div id="mine" class="mine" hidden role="dialog" aria-modal="true" aria-labelledby="mineTitle">
+    <button class="mine-x" id="mineX" aria-label="Kapat">
+      <svg viewBox="0 0 24 24" class="ic"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <div class="mine-inner">
+      <header class="mine-head">
+        <h2 id="mineTitle">🎄 Dileklerim</h2>
+        <form class="mine-search" id="mineForm" autocomplete="off">
+          <input type="text" id="mineNick" maxlength="20" placeholder="Takma adını yaz…" aria-label="Takma adın">
+          <button type="submit" class="btn btn-grad btn-sm">Dileklerimi göster</button>
+        </form>
+        <p class="mine-sub" id="mineSub"></p>
+      </header>
+
+      <div class="mine-body">
+        <div class="tree-col" id="treeCol">
+          <div class="tree-wrap" id="treeWrap"><div class="tree-stage" id="treeStage"></div></div>
+          <div class="tree-ground"></div>
+        </div>
+
+        <div class="card-col">
+          <div class="card-slot" id="cardSlot" aria-live="polite"></div>
+          <div class="mine-nav" id="mineNav">
+            <button type="button" class="round-btn" id="minePrev" aria-label="Önceki dilek">‹</button>
+            <span id="mineCount">1 / 1</span>
+            <button type="button" class="round-btn" id="mineNext" aria-label="Sonraki dilek">›</button>
+          </div>
+          <div class="mine-actions">
+            <button type="button" class="btn btn-ghost btn-sm" id="mineBoard">Panoya git</button>
+            <button type="button" class="btn btn-grad btn-sm" id="mineAdd">🎁 Yeni dilek ekle</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Görsel büyütme -->
   <div id="lightbox" class="lightbox" hidden>

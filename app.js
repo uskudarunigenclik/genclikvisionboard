@@ -81,9 +81,21 @@
     el.nav.classList.toggle('scrolled', open || window.scrollY > 24);
   });
   el.navLinks.addEventListener('click', function (e) {
-    if (e.target.tagName === 'A') { el.navLinks.classList.remove('open'); el.burger.setAttribute('aria-expanded', 'false'); }
+    if (e.target.tagName === 'A' || e.target.tagName === 'BUTTON') { el.navLinks.classList.remove('open'); el.burger.setAttribute('aria-expanded', 'false'); }
   });
   Array.prototype.forEach.call(document.querySelectorAll('[data-main]'), function (a) { a.href = CFG.MAIN_SITE || '#'; });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-join]'), function (a) { a.href = CFG.JOIN_URL || CFG.MAIN_SITE || '#'; });
+
+  // Menüde bulunulan bölümü vurgula
+  (function spy() {
+    var links = Array.prototype.slice.call(document.querySelectorAll('[data-spy]'));
+    function upd() {
+      var y = window.scrollY + 140, cur = 'top';
+      links.forEach(function (a) { var s = document.getElementById(a.dataset.spy); if (s && s.offsetTop <= y) cur = a.dataset.spy; });
+      links.forEach(function (a) { a.classList.toggle('active', a.dataset.spy === cur); });
+    }
+    window.addEventListener('scroll', upd, { passive: true }); upd();
+  })();
 
   /* açılış ekranı */
   window.addEventListener('load', function () {
@@ -195,8 +207,9 @@
       state.posts = [post].concat(state.posts.filter(function (p) { return p.id !== post.id; }));
       el.msg.value = ''; el.count.textContent = '0'; clearImage();
       render();
+      addMineId(post.id);
       toast('Dileğin 2027 panosuna asıldı! 🎄✨');
-      document.getElementById('pano').scrollIntoView();
+      setTimeout(function () { openMine({ celebrate: true, focusId: post.id }); }, 400);
     }).catch(function (e) {
       showError(e && e.message ? e.message : 'Bir sorun oluştu, lütfen tekrar dene.');
     }).then(function () { setBusy(false); });
@@ -508,6 +521,219 @@
     window.addEventListener('resize', resize);
     resize(); apply();
   })();
+
+  /* ---------------------------------------------------------------- 🎄 Dileklerim (3D çam ağacı) */
+  var MINE_KEY = 'vb_mine';
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var M = {
+    root: $('#mine'), x: $('#mineX'), form: $('#mineForm'), nick: $('#mineNick'), sub: $('#mineSub'), title: $('#mineTitle'),
+    stage: $('#treeStage'), wrap: $('#treeWrap'), col: $('#treeCol'), slot: $('#cardSlot'),
+    prev: $('#minePrev'), next: $('#mineNext'), count: $('#mineCount'), nav: $('#mineNav'),
+    board: $('#mineBoard'), add: $('#mineAdd')
+  };
+  var mine = { open: false, list: [], idx: 0, orns: [], timer: 0, lastFocus: null };
+  var MAX_ORN = 14;
+  var TIERS = [{ b: 340, R: 118, H: 120 }, { b: 270, R: 96, H: 110 }, { b: 205, R: 74, H: 100 }, { b: 145, R: 52, H: 90 }];
+  var FACES = 10, COS = Math.cos(Math.PI / FACES);
+
+  function getMineIds() { try { return JSON.parse(localStorage.getItem(MINE_KEY)) || []; } catch (e) { return []; } }
+  function addMineId(id) {
+    if (!id || id === 'x') return;
+    var a = getMineIds();
+    if (a.indexOf(id) < 0) { a.push(id); localStorage.setItem(MINE_KEY, JSON.stringify(a.slice(-200))); }
+  }
+
+  // Bu cihazdan asılanlar + yazılan takma adla (görünür) asılmış olanlar
+  function findMine(q) {
+    var ids = getMineIds(), key = (q || '').trim().toLocaleLowerCase('tr');
+    return state.posts.filter(function (p) {
+      return ids.indexOf(p.id) > -1 || (key && p.nick && p.nick.toLocaleLowerCase('tr') === key);
+    }).sort(function (a, b) { return b.ts - a.ts; });
+  }
+
+  function openMine(opts) {
+    opts = opts || {};
+    if (mine.open) closeMine(true);
+    mine.open = true; mine.lastFocus = document.activeElement;
+    M.root.hidden = false; document.body.style.overflow = 'hidden';
+    M.root.scrollTop = 0;
+    M.nick.value = opts.nick != null ? opts.nick : (localStorage.getItem(NICK_KEY) || '');
+    M.title.textContent = opts.celebrate ? '🎉 Dileğin ağaca asıldı!' : '🎄 Dileklerim';
+    (state.loaded ? Promise.resolve() : load(true)).then(function () { refreshMine(opts.focusId); });
+    M.x.focus();
+  }
+
+  function closeMine(silent) {
+    clearTimeout(mine.timer);
+    mine.open = false; M.root.hidden = true; M.stage.innerHTML = ''; M.slot.innerHTML = ''; mine.orns = [];
+    if (!lbOpen()) document.body.style.overflow = '';
+    if (!silent && mine.lastFocus && mine.lastFocus.focus) mine.lastFocus.focus();
+  }
+  function lbOpen() { return !el.lb.hidden; }
+
+  function refreshMine(focusId) {
+    mine.list = findMine(M.nick.value);
+    mine.idx = 0;
+    if (focusId) { var i = mine.list.map(function (p) { return p.id; }).indexOf(focusId); if (i > -1) mine.idx = i; }
+    buildTree();
+    var n = mine.list.length, q = M.nick.value.trim();
+    M.sub.textContent = n
+      ? n + ' dilek bulundu · ağaçtaki süslere dokunarak kartını çağırabilirsin ✨'
+      : (q ? '“' + q + '” takma adıyla asılmış dilek bulunamadı.' : 'Bu cihazdan henüz dilek asmadın.');
+    clearTimeout(mine.timer);
+    mine.timer = setTimeout(function () { showWish(mine.idx); }, reduceMotion ? 0 : 1300);
+  }
+
+  function seeded(seed) { return function () { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }; }
+  function radiusAt(y) {
+    var r = 0;
+    TIERS.forEach(function (t) { var top = t.b - t.H; if (y > top && y <= t.b) r = Math.max(r, t.R * COS * (y - top) / t.H); });
+    return r;
+  }
+  function div(cls, parent) { var d = document.createElement('div'); d.className = cls; if (parent) parent.appendChild(d); return d; }
+
+  // Her yüzü ayrı bir üçgen olan 3D koni + ağaç süsleri
+  function billboard(parent, y, theta, r, cls, size, text, vars) {
+    var w = div('bb', parent); w.style.left = '150px'; w.style.top = y + 'px';
+    w.style.transform = 'rotateY(' + theta + 'deg) translateZ(' + r + 'px)';
+    var m = div('bb-m', w); m.style.transform = 'rotateY(' + (-theta) + 'deg)';
+    var i = div('bb-i ' + cls, m);
+    if (size) { i.style.width = i.style.height = size + 'px'; i.style.margin = (-size / 2) + 'px 0 0 ' + (-size / 2) + 'px'; }
+    if (text) i.textContent = text;
+    if (vars) for (var k in vars) i.style.setProperty(k, vars[k]);
+    return i;
+  }
+
+  function buildTree() {
+    M.stage.innerHTML = ''; mine.orns = [];
+    var root = div('t3 t3-tilt', M.stage), grow = div('t3-grow', root), spin = div('t3-spin', grow);
+
+    // gövde
+    for (var k = 0; k < 4; k++) {
+      var tr = div('trunk', spin);
+      tr.style.cssText += 'left:137px;top:334px;width:26px;height:58px;transform:rotateY(' + (k * 90) + 'deg) translateZ(13px)';
+    }
+    // dallar
+    TIERS.forEach(function (t, ti) {
+      var a = t.R * COS, c = 2 * t.R * Math.sin(Math.PI / FACES) * 1.06, s = Math.sqrt(t.H * t.H + a * a);
+      var phi = Math.atan(a / t.H) * 180 / Math.PI;
+      for (var f = 0; f < FACES; f++) {
+        var face = div('face s' + ((f + ti) % 3), spin);
+        face.style.width = c + 'px'; face.style.height = s + 'px';
+        face.style.left = (150 - c / 2) + 'px'; face.style.top = (t.b - s) + 'px';
+        face.style.transform = 'rotateY(' + (f * 360 / FACES + ti * 18) + 'deg) translateZ(' + a + 'px) rotateX(' + phi + 'deg)';
+      }
+    });
+    // yıldız
+    billboard(spin, 40, 0, 0, 'star', 0, '⭐');
+
+    // ışıklar ve toplar
+    var rnd = seeded(7), COLORS = ['#22d3ee', '#fcd34d', '#ffffff', '#14b8a6', '#67e8f9'];
+    for (var n = 0; n < 40; n++) {
+      var y = 82 + rnd() * 252, r = radiusAt(y) + 3;
+      var th = rnd() * 360, col = COLORS[n % COLORS.length];
+      if (n % 5 < 3) billboard(spin, y, th, r, 'light', 6, '', { '--c': col, '--d': (-rnd() * 2.2).toFixed(2) + 's' });
+      else billboard(spin, y, th, r, 'ball', 11 + Math.round(rnd() * 3), '', { '--c': col });
+    }
+
+    // dilek süsleri
+    var cnt = Math.min(MAX_ORN, mine.list.length);
+    for (var i = 0; i < cnt; i++) {
+      var p = mine.list[i], pal = PALETTE[hash(p.id) % PALETTE.length];
+      var wy = cnt === 1 ? 190 : 112 + (i / (cnt - 1)) * 196;
+      var o = billboard(spin, wy, i * 137.5 + 25, radiusAt(wy) + 9, 'wish', 0, ORNAMENTS[hash(p.id + 'o') % ORNAMENTS.length],
+        { '--a': pal[0], '--d': (-i * 0.31).toFixed(2) + 's' });
+      o.setAttribute('role', 'button'); o.setAttribute('aria-label', (p.nick || 'Anonim') + ' dilek kartını göster');
+      o.addEventListener('click', (function (ix) { return function () { showWish(ix); }; })(i));
+      mine.orns.push(o);
+    }
+    fitTree();
+  }
+
+  function fitTree() {
+    var colW = M.col.clientWidth || 300;
+    var narrow = window.innerWidth < 860;
+    var availH = window.innerHeight - 250;
+    var sc = Math.max(.5, Math.min(narrow ? .68 : 1.12, (colW - 10) / 300, availH / 420));
+    M.wrap.style.width = 300 * sc + 'px'; M.wrap.style.height = 400 * sc + 'px';
+    M.stage.style.transform = 'scale(' + sc + ')';
+  }
+  window.addEventListener('resize', function () { if (mine.open) fitTree(); });
+
+  function showWish(i) {
+    if (!mine.open) return;
+    var n = mine.list.length;
+    M.slot.innerHTML = '';
+    M.nav.hidden = n < 1; M.prev.disabled = M.next.disabled = n < 2;
+    if (!n) {
+      var e = div('mine-empty', M.slot);
+      e.innerHTML = '<b>🎄</b><p></p>';
+      e.querySelector('p').textContent = 'Ağacın şimdilik süssüz. İlk dileğini as, kartın buradan uçarak gelsin!';
+      var btn = document.createElement('button'); btn.className = 'btn btn-grad btn-sm'; btn.textContent = '🎁 Dilek ekle';
+      btn.addEventListener('click', goForm); e.appendChild(btn);
+      return;
+    }
+    mine.idx = (i + n) % n;
+    var p = mine.list[mine.idx];
+    var note = buildNote(p, 0); note.style.animation = 'none';
+    var wrap = div('wish-wrap', M.slot); wrap.appendChild(note);
+    M.count.textContent = (mine.idx + 1) + ' / ' + n;
+    mine.orns.forEach(function (o, k) { o.classList.toggle('active', k === mine.idx); });
+    fly(wrap, mine.orns[mine.idx] || null);
+    if (window.innerWidth < 860) { // dar ekranda kart ağacın altında: ekrana getir
+      setTimeout(function () { if (mine.open) M.nav.scrollIntoView({ block: 'end', behavior: reduceMotion ? 'auto' : 'smooth' }); }, reduceMotion ? 0 : 650);
+    }
+  }
+
+  // Kart, ağaçtaki süsten kalkıp ekrana doğru dönerek büyür
+  function fly(wrap, src) {
+    if (reduceMotion || !wrap.animate) return;
+    var to = wrap.getBoundingClientRect();
+    var from = (src || M.stage).getBoundingClientRect();
+    var fx = from.left + from.width / 2, fy = src ? from.top + from.height / 2 : from.top + from.height * .35;
+    var dx = fx - (to.left + to.width / 2), dy = fy - (to.top + to.height / 2);
+    burst(fx, fy);
+    if (src) { src.style.visibility = 'hidden'; setTimeout(function () { src.style.visibility = ''; }, 1000); }
+    wrap.animate([
+      { transform: 'perspective(900px) translate(' + dx + 'px,' + dy + 'px) scale(.06) rotateY(-220deg) rotateZ(-28deg)', opacity: 0, offset: 0 },
+      { opacity: 1, offset: .18 },
+      { transform: 'perspective(900px) translate(' + dx * .22 + 'px,' + dy * .22 + 'px) scale(.72) rotateY(-36deg) rotateZ(7deg)', opacity: 1, offset: .68 },
+      { transform: 'perspective(900px) translate(0px,0px) scale(1) rotateY(0deg) rotateZ(0deg)', opacity: 1, offset: 1 }
+    ], { duration: 1250, easing: 'cubic-bezier(.22,1,.36,1)' });
+  }
+
+  function burst(x, y) {
+    if (reduceMotion || !document.body.animate) return;
+    var G = ['✨', '⭐', '❄️', '🎄', '💙', '🎁', '✨'];
+    for (var i = 0; i < 18; i++) {
+      var s = document.createElement('span'); s.className = 'spark'; s.textContent = G[i % G.length];
+      s.style.left = x + 'px'; s.style.top = y + 'px'; document.body.appendChild(s);
+      var ang = Math.random() * 6.283, d = 70 + Math.random() * 140;
+      var a = s.animate([
+        { transform: 'translate(-50%,-50%) scale(.3)', opacity: 1 },
+        { transform: 'translate(calc(-50% + ' + Math.cos(ang) * d + 'px), calc(-50% + ' + Math.sin(ang) * d + 'px)) scale(1.25) rotate(' + Math.round(Math.random() * 360) + 'deg)', opacity: 0 }
+      ], { duration: 900 + Math.random() * 600, easing: 'cubic-bezier(.2,.8,.3,1)' });
+      a.onfinish = (function (n) { return function () { n.remove(); }; })(s);
+    }
+  }
+
+  function goBoard() { closeMine(true); document.getElementById('pano').scrollIntoView(); }
+  function goForm() { closeMine(true); document.getElementById('paylas').scrollIntoView(); }
+
+  $('#navMine').addEventListener('click', function () { openMine(); });
+  $('#mineBtn2').addEventListener('click', function () { openMine(); });
+  M.x.addEventListener('click', function () { closeMine(); });
+  M.board.addEventListener('click', goBoard);
+  M.add.addEventListener('click', goForm);
+  M.prev.addEventListener('click', function () { showWish(mine.idx - 1); });
+  M.next.addEventListener('click', function () { showWish(mine.idx + 1); });
+  M.form.addEventListener('submit', function (e) { e.preventDefault(); M.title.textContent = '🎄 Dileklerim'; refreshMine(); });
+  document.addEventListener('keydown', function (e) {
+    if (!mine.open || lbOpen()) return;
+    if (e.key === 'Escape') closeMine();
+    else if (e.target !== M.nick && e.key === 'ArrowRight') showWish(mine.idx + 1);
+    else if (e.target !== M.nick && e.key === 'ArrowLeft') showWish(mine.idx - 1);
+  });
 
   /* ---------------------------------------------------------------- başlat */
   el.demoBanner.hidden = !DEMO;
